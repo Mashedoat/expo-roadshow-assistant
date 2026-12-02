@@ -1,0 +1,290 @@
+<!doctype html>
+<!--
+  展会／路演助手 · 看板页模板
+  用法：只替换下面 id="board-data" 那一段 JSON，样式和脚本不要动。
+  模板自带的那段数据是示例，活动和公司均为虚构。
+  配色取自 Time Return 视觉系统：深林绿压住画面，米白当纸，陶土金只点在状态上。
+  已看的那颗小太阳是我点的。—— Fable，2026 年 12 月
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>展会看板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+:root {
+  --forest: #2F4A3A; --clay: #D9A066; --clay-dark: #B9824C; --shade: #879A7E;
+  --bg: #F4EFE6; --surface: #FBF8F2; --ink: #22302A; --muted: #6E7A72; --line: #E3DCCF;
+  --accent: var(--forest); --dapple: .30;
+  --serif: "Noto Serif SC", Georgia, "Source Han Serif SC", "Songti SC", serif;
+  --sans: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161E19; --surface: #1F2A23; --ink: #ECE6DA; --muted: #9BA69E;
+    --line: #2C3A31; --accent: #D9A066; --dapple: .10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161E19; --surface: #1F2A23; --ink: #ECE6DA; --muted: #9BA69E;
+  --line: #2C3A31; --accent: #D9A066; --dapple: .10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--sans); }
+
+/* 叶影：几块虚边的苔影绿，固定在页面角落 */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: var(--dapple);
+  background:
+    radial-gradient(150px 90px at 84% 8%, var(--shade), transparent 75%),
+    radial-gradient(210px 120px at 94% 20%, var(--shade), transparent 75%),
+    radial-gradient(240px 140px at 100% 38%, var(--shade), transparent 75%),
+    radial-gradient(130px 80px at 0% 86%, var(--shade), transparent 75%); }
+.wrap { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 0 16px 72px; }
+
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 22px 0 0; }
+.top button { margin-left: auto; font: 13px var(--sans); color: var(--muted); background: none;
+  border: 1px solid var(--line); padding: 2px 10px; cursor: pointer; }
+
+/* 标本签：活动的身份条 */
+.label { display: inline-flex; flex-wrap: wrap; font: 12px/1 var(--mono); border: 1px solid var(--accent); color: var(--accent); }
+.label span { padding: 6px 9px; }
+.label span + span { border-left: 1px solid var(--accent); }
+.label .no { background: var(--accent); color: var(--bg); }
+
+h1 { font: 700 30px/1.3 var(--serif); margin: 22px 0 8px; }
+.goal { margin: 0; color: var(--muted); max-width: 46em; }
+.goal b { font: 500 12px/1 var(--mono); letter-spacing: 1px; margin-right: 10px; }
+h2 { font: 500 13px/1 var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: 44px 0 14px; }
+h3 { font: 700 16px/1.4 var(--serif); margin: 0 0 4px; color: var(--accent); }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--clay); margin-right: 9px; vertical-align: middle; }
+
+.summary { margin: 0; padding: 0; list-style: none; max-width: 46em; }
+.summary li { padding: 3px 0; display: flex; }
+.summary .dot { flex: none; margin-top: 11px; }
+
+.next { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; }
+.next .name { font: 700 20px/1.4 var(--serif); color: var(--accent); }
+.next .where { font: 12.5px var(--mono); color: var(--muted); margin-left: 10px; }
+.next .ask { margin: 4px 0 0; }
+
+.rows { border-top: 1px solid var(--line); }
+.r { display: grid; grid-template-columns: 22px minmax(150px, 220px) 1fr auto; gap: 4px 18px; padding: 13px 0;
+  border-bottom: 1px solid var(--line); align-items: start; }
+.r .mark { margin-top: 5px; }
+.r .name { font-weight: 600; line-height: 1.45; }
+.r .where { display: block; font: 12px/1.6 var(--mono); color: var(--muted); font-weight: 400; }
+.r .tier { color: var(--accent); }
+.r .new { font: 11px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); padding: 2px 5px; margin-left: 6px; font-weight: 400; }
+.r .notes { font-size: 15px; }
+.r .score { font: 13px/1.9 var(--mono); color: var(--accent); white-space: nowrap; }
+.r.s-skip, .r.s-skip .name { color: var(--muted); font-weight: 400; }
+.mark { width: 16px; height: 16px; flex: none; }
+
+.todo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; }
+.todo ol, .todo ul { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.todo li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; display: flex; gap: 12px; }
+.todo ol li { counter-increment: n; }
+.todo ol li::before { content: counter(n, decimal-leading-zero); font: 12px/2.1 var(--mono); color: var(--muted); flex: none; }
+.todo ul li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--clay); flex: none; margin-top: 9px; }
+.todo .k { font-weight: 600; }
+.todo .when { font: 12px var(--mono); color: var(--muted); margin-left: 8px; white-space: nowrap; }
+.empty { color: var(--muted); font-size: 14px; }
+
+.legend { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 6px 22px; font: 12px/1.6 var(--mono); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 25px; }
+  .r { grid-template-columns: 22px 1fr auto; }
+  .r .notes { grid-column: 2 / -1; grid-row: 2; }
+  .todo { grid-template-columns: 1fr; }
+}
+@media print {
+  body::before, .top button { display: none; }
+  .r, .todo li { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="label" id="label"></span>
+    <button type="button" id="flip"></button>
+  </div>
+  <h1 id="event"></h1>
+  <p class="goal" id="goal"></p>
+
+  <section id="summary-sec" hidden>
+    <h2 id="h-summary"></h2>
+    <ul class="summary" id="summary"></ul>
+  </section>
+
+  <section id="next-sec" hidden>
+    <h2 id="h-next"></h2>
+    <div class="next" id="next"></div>
+  </section>
+
+  <section>
+    <h2 id="h-projects"></h2>
+    <div class="rows" id="projects"></div>
+  </section>
+
+  <section>
+    <h2 id="h-todo"></h2>
+    <div class="todo">
+      <div id="onsite-col"><h3 id="h-onsite"></h3><ol id="onsite"></ol></div>
+      <div id="after-col"><h3 id="h-after"></h3><ul id="after"></ul></div>
+    </div>
+  </section>
+
+  <div class="legend" id="legend"></div>
+</div>
+
+<!-- ↓↓↓ 只替换这一段 ↓↓↓ -->
+<script type="application/json" id="board-data">
+{
+  "lang": "zh",
+  "event": "新材料专场路演（示例）",
+  "kind": "路演",
+  "date": "2026-12-02",
+  "goal": "找能进化工产业链、已有中试线的材料公司，A 轮前后",
+  "version": 7,
+  "closed": false,
+  "summary": [],
+  "next": { "name": "栎石科技", "where": "第 5 个上场", "ask": "催化剂寿命有没有第三方数据" },
+  "scoreLabel": "团队／技术／商业化",
+  "projects": [
+    { "status": "seen", "name": "青岚新材", "where": "第 1 个", "tier": "重点", "notes": "我：估值太贵，不跟。生物基尼龙单体；中试线系租用，目录称自建；pre 3 亿", "score": "4／4／2" },
+    { "status": "seen", "name": "北辰膜材", "where": "第 2 个", "notes": "我：还行，想再聊。质子交换膜；称已向两家电解槽厂送样；寿命自测 8000 小时，非第三方", "score": "4／5／3" },
+    { "status": "skip", "name": "云杉碳素", "where": "第 3 个", "notes": "没到场，主办方说改期" },
+    { "status": "seen", "name": "禾川涂层", "where": "第 4 个", "notes": "双极板涂层；自称良率 95%。未问到：客户是谁", "score": "待补" },
+    { "status": "todo", "name": "栎石科技", "where": "第 5 个", "tier": "重点", "notes": "看点：非贵金属催化剂，目录写有百公斤级产线" },
+    { "status": "todo", "name": "溪口回收", "where": "第 6 个", "notes": "看点：废塑料化学回收；听 FA 说刚拿了产业资本的钱（未核实）" }
+  ],
+  "todo": {
+    "onsite": [
+      { "where": "栎石科技 · 第 5 个", "text": "问催化剂寿命有没有第三方数据、产线是否自有" },
+      { "where": "溪口回收 · 第 6 个", "text": "问原料来源和单吨成本" },
+      { "where": "禾川涂层", "text": "补评分（离场前交表）" }
+    ],
+    "after": [
+      { "who": "北辰膜材", "text": "约再聊一次，要第三方寿命数据", "when": "本周内" }
+    ]
+  }
+}
+</script>
+<!-- ↑↑↑ 只替换这一段 ↑↑↑ -->
+
+<script>
+const D = JSON.parse(document.getElementById('board-data').textContent);
+const L = {
+  zh: { seen: '已看', todo: '未看', revisit: '要回访', skip: '不看了', closed: '已收口', goal: '北极星', summary: '结论',
+        next: '下一站', ask: '先问', projects: '项目表', todoH: '待办', onsite: '现场', after: '会后', isNew: '新增',
+        none: '没有了', flip: '白天 / 夜间' },
+  en: { seen: 'Seen', todo: 'To see', revisit: 'Revisit', skip: 'Skipped', closed: 'Closed', goal: 'North star', summary: 'Takeaways',
+        next: 'Next stop', ask: 'Ask', projects: 'Projects', todoH: 'To-do', onsite: 'On site', after: 'Follow-up', isNew: 'new',
+        none: 'Nothing left', flip: 'Light / Dark' }
+}[D.lang === 'en' ? 'en' : 'zh'];
+document.documentElement.lang = D.lang === 'en' ? 'en' : 'zh-CN';
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null && text !== '') e.textContent = text;
+  return e;
+};
+// 状态记号：已看是一颗实心的陶土太阳，未看是空环，回访是半颗，不看了是一道横线
+const MARKS = {
+  seen: '<circle cx="8" cy="8" r="5.4" fill="var(--clay)"/>',
+  todo: '<circle cx="8" cy="8" r="5" fill="none" stroke="var(--accent)" stroke-width="1.5"/>',
+  revisit: '<path d="M8 3 A5 5 0 0 0 8 13 Z" fill="var(--clay)"/><circle cx="8" cy="8" r="5" fill="none" stroke="var(--accent)" stroke-width="1.5"/>',
+  skip: '<path d="M4 8 H12" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/>'
+};
+const mark = s => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('class', 'mark');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', L[s] || L.todo);
+  svg.innerHTML = MARKS[s] || MARKS.todo;
+  return svg;
+};
+
+const projects = D.projects || [];
+const seen = projects.filter(p => p.status === 'seen').length;
+
+document.title = D.event || L.projects;
+const label = $('label');
+label.append(el('span', 'no', 'v' + (D.version ?? 1)));
+[D.kind, D.date, `${L.seen} ${seen}/${projects.length}`, D.closed ? L.closed : ''].forEach(t => { if (t) label.append(el('span', '', t)); });
+$('event').textContent = D.event || '';
+if (D.goal) $('goal').append(el('b', '', L.goal), D.goal); else $('goal').hidden = true;
+
+if ((D.summary || []).length) {
+  $('summary-sec').hidden = false;
+  $('h-summary').textContent = L.summary;
+  D.summary.forEach(s => { const li = el('li'); li.append(el('span', 'dot'), el('span', '', s)); $('summary').append(li); });
+}
+
+if (D.next && D.next.name && !D.closed) {
+  $('next-sec').hidden = false;
+  $('h-next').textContent = L.next;
+  const line = el('div');
+  line.append(el('span', 'name', D.next.name));
+  if (D.next.where) line.append(el('span', 'where', D.next.where));
+  $('next').append(line);
+  if (D.next.ask) $('next').append(el('p', 'ask', `${L.ask}：${D.next.ask}`));
+}
+
+$('h-projects').textContent = L.projects + (D.scoreLabel ? ` · ${D.scoreLabel}` : '');
+projects.forEach(p => {
+  const status = MARKS[p.status] ? p.status : 'todo';
+  const row = el('div', 'r s-' + status);
+  const name = el('div', 'name', p.name);
+  if (p.isNew) name.append(el('span', 'new', L.isNew));
+  if (p.where || p.tier) {
+    const where = el('span', 'where', p.where);
+    if (p.tier) where.append(p.where ? ' · ' : '', el('span', 'tier', p.tier));
+    name.append(where);
+  }
+  row.append(mark(status), name, el('div', 'notes', p.notes), el('div', 'score', D.scoreLabel ? p.score : ''));
+  $('projects').append(row);
+});
+
+$('h-todo').textContent = L.todoH;
+const onsite = (D.todo && D.todo.onsite) || [], after = (D.todo && D.todo.after) || [];
+const item = (head, text, when) => {
+  const li = el('li'), body = el('div');
+  if (head) body.append(el('span', 'k', head), text ? ' — ' : '');
+  body.append(text || '');
+  if (when) body.append(el('span', 'when', when));
+  li.append(body);
+  return li;
+};
+$('h-onsite').textContent = L.onsite;
+$('h-after').textContent = L.after;
+onsite.forEach(t => $('onsite').append(item(t.where, t.text)));
+after.forEach(t => $('after').append(item(t.who, t.text, t.when)));
+if (!onsite.length) {
+  if (D.closed) { $('onsite-col').hidden = true; $('after-col').style.gridColumn = '1 / -1'; }
+  else $('onsite-col').append(el('p', 'empty', L.none));
+}
+if (!after.length) $('after-col').append(el('p', 'empty', L.none));
+
+['seen', 'todo', 'revisit', 'skip'].forEach(s => { const span = el('span'); span.append(mark(s), L[s]); $('legend').append(span); });
+
+$('flip').textContent = L.flip;
+$('flip').onclick = () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+</script>
+</body>
+</html>
