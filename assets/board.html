@@ -217,12 +217,14 @@ const mark = s => {
 };
 
 const projects = D.projects || [];
-const seen = projects.filter(p => p.status === 'seen').length;
+// 「其他」那一行（论坛上听到的、场外的消息）不是公司：照常展示，但不计入已看和总数，也不带状态记号
+const companies = projects.filter(p => !p.other);
+const seen = companies.filter(p => p.status === 'seen').length;
 
 document.title = D.event || L.projects;
 const label = $('label');
 label.append(el('span', 'no', 'v' + (D.version ?? 1)));
-[D.kind, D.date, `${L.seen} ${seen}/${projects.length}`, D.closed ? L.closed : ''].forEach(t => { if (t) label.append(el('span', '', t)); });
+[D.kind, D.date, `${L.seen} ${seen}/${companies.length}`, D.closed ? L.closed : ''].forEach(t => { if (t) label.append(el('span', '', t)); });
 $('event').textContent = D.event || '';
 if (D.goal) $('goal').append(el('b', '', L.goal), D.goal); else $('goal').hidden = true;
 
@@ -244,7 +246,8 @@ if (D.next && D.next.name && !D.closed) {
 
 $('h-projects').textContent = L.projects + (D.scoreLabel ? ` · ${D.scoreLabel}` : '');
 projects.forEach(p => {
-  const status = MARKS[p.status] ? p.status : 'todo';
+  // 已收口就没有回访了：数据里误留的「要回访」按未看显示
+  const status = p.other ? 'other' : (D.closed && p.status === 'revisit') ? 'todo' : MARKS[p.status] ? p.status : 'todo';
   const row = el('div', 'r s-' + status);
   const name = el('div', 'name', p.name);
   if (p.isNew) name.append(el('span', 'new', L.isNew));
@@ -253,12 +256,13 @@ projects.forEach(p => {
     if (p.tier) where.append(p.where ? ' · ' : '', el('span', 'tier', p.tier));
     name.append(where);
   }
-  row.append(mark(status), name, el('div', 'notes', p.notes), el('div', 'score', D.scoreLabel ? p.score : ''));
+  row.append(p.other ? el('span', 'mark') : mark(status), name, el('div', 'notes', p.notes), el('div', 'score', D.scoreLabel ? p.score : ''));
   $('projects').append(row);
 });
 
 $('h-todo').textContent = L.todoH;
-const onsite = (D.todo && D.todo.onsite) || [], after = (D.todo && D.todo.after) || [];
+// 已收口就不再有现场待办：即使数据里误留了，也不显示
+const onsite = D.closed ? [] : ((D.todo && D.todo.onsite) || []), after = (D.todo && D.todo.after) || [];
 const item = (head, text, when) => {
   const li = el('li'), body = el('div');
   if (head) body.append(el('span', 'k', head), text ? ' — ' : '');
